@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ScanLine } from 'lucide-react';
 import { arDishes } from '../data/menu';
 
-// Each dish is a life-size 3D model (metres). ar-scale="fixed" keeps it at real size on the table.
+// Each dish is a life-size 3D model (metres). ar-scale="fixed" keeps it at real size on the table...
 // model-viewer touches the DOM, so it loads only in the browser.
 const NO_AR_HINT =
   'AR placement needs an Android phone with Chrome (or iPhone with a USDZ file). Open this page on your phone to place the dish on your table.';
