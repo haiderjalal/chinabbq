@@ -32,13 +32,8 @@ export default function ArTeaser() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-6 text-lg leading-[1.6] text-smoke-600">
-<<<<<<< HEAD
               Guests can preview dishes at true scale on their own table. Each dish is modelled at true size from the restaurant's
               own photos, so it looks the way it is served.
-=======
-              Guests can preview dishes at true scale on their own table. Some dishes play real footage of the plate, so
-              you see the food as it is served.
->>>>>>> origin/main
             </p>
           </Reveal>
           <Reveal delay={0.2}>
@@ -56,11 +51,7 @@ export default function ArTeaser() {
               View AR menu
             </Link>
             <p className="mt-4 text-xs text-smoke-600">
-<<<<<<< HEAD
               Works on Android Chrome. Other browsers get the 3D preview.
-=======
-              Works on Android Chrome. Other browsers get a 3D or video preview.
->>>>>>> origin/main
             </p>
           </Reveal>
         </div>
