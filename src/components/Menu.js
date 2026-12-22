@@ -71,6 +71,14 @@ function DishCard({ dish }) {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
         <span className="badge absolute left-3 top-3 bg-smoke-950/80 font-zh text-ember-400">{dish.zh}</span>
+<<<<<<< HEAD
+=======
+        {dish.video && (
+          <span className="absolute bottom-3 right-3 inline-flex rounded-full bg-ember-600 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-white">
+            ▶ Real video
+          </span>
+        )}
+>>>>>>> origin/main
       </div>
 
       <div className="flex flex-1 flex-col p-5">

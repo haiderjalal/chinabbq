@@ -23,6 +23,12 @@ export const noodles = [
     name: 'Fried Beef Noodles',
     zh: '过油肉拌面',
     price: '1,800',
+<<<<<<< HEAD
+=======
+    // Real restaurant footage: square clip used for AR placement and a second angle for the preview.
+    video: '/video/fried-beef-noodles-ar.mp4',
+    spinVideo: '/video/fried-beef-noodles-spin.mp4',
+>>>>>>> origin/main
     gallery: ['/gallery/fried-beef-noodles-2.jpg'],
   },
   { id: 'stir-fried-noodles', name: 'Stir-Fried Noodles', zh: '干煸炒面', price: '1,800' },
