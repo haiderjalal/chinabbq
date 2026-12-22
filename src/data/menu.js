@@ -18,12 +18,21 @@ export const bbq = [
 export const noodles = [
   { id: 'beef-noodles', name: 'Beef Noodles', zh: '牛肉面', price: '1,100' },
   { id: 'sauce-noodles', name: 'Sauce Tossed Noodles', zh: '干拌面', price: '1,100' },
-  { id: 'fried-beef-noodles', name: 'Fried Beef Noodles', zh: '过油肉拌面', price: '1,800' },
+  {
+    id: 'fried-beef-noodles',
+    name: 'Fried Beef Noodles',
+    zh: '过油肉拌面',
+    price: '1,800',
+    // Real restaurant footage: square clip used for AR placement and a second angle for the preview.
+    video: '/video/fried-beef-noodles-ar.mp4',
+    spinVideo: '/video/fried-beef-noodles-spin.mp4',
+    gallery: ['/gallery/fried-beef-noodles-2.jpg'],
+  },
   { id: 'stir-fried-noodles', name: 'Stir-Fried Noodles', zh: '干煸炒面', price: '1,800' },
   { id: 'cold-beef-noodles', name: 'Cold Beef Noodles', zh: '凉拌牛肉面', price: '1,100' },
   { id: 'chicken-fried-noodles', name: 'Chicken Fried Noodles', zh: '鸡肉炒面', price: '1,800' },
   { id: 'egg-fried-rice', name: 'Egg Fried Rice', zh: '鸡蛋炒饭', price: '1,680' },
-  { id: 'beef-polao', name: 'Chinese Beef Polao', zh: '抓饭', price: '1,500' },
+  { id: 'beef-polao', name: 'Chinese Beef Polao', zh: '抓饭', price: '1,500', gallery: ['/gallery/beef-polao-2.jpg', '/gallery/beef-polao-3.jpg'] },
   { id: 'chinese-rice', name: 'Chinese Rice', zh: '白米饭', price: '500' },
 ];
 

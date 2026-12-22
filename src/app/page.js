@@ -1,23 +1,23 @@
 import Hero from '../components/Hero';
-import Marquee from '../components/Marquee';
 import Story from '../components/Story';
-import Signature from '../components/Signature';
 import Menu from '../components/Menu';
-import Drinks from '../components/Drinks';
+import Gallery from '../components/Gallery';
 import ArTeaser from '../components/ArTeaser';
-import Visit from '../components/Visit';
+import Drinks from '../components/Drinks';
+import Reservation from '../components/Reservation';
+import LocationHours from '../components/LocationHours';
 
 export default function Home() {
   return (
     <main>
       <Hero />
-      <Marquee />
       <Story />
-      <Signature />
       <Menu />
-      <Drinks />
+      <Gallery />
       <ArTeaser />
-      <Visit />
+      <Drinks />
+      <Reservation />
+      <LocationHours />
     </main>
   );
 }

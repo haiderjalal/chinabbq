@@ -1,64 +1,58 @@
-'use client';
-
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import Reveal from './Reveal';
 
 const steps = [
   'Open the AR menu on an Android phone in Chrome.',
   'Tap a dish, then tap "View on my table".',
   'Slowly move your phone until the table is detected.',
-  'Tap to place the dish. Pinch and rotate to inspect it.',
+  'Tap to place the dish. Tap again to move it.',
 ];
 
 export default function ArTeaser() {
   return (
-    <section className="section ar">
-      <div className="ar__glow" aria-hidden="true" />
-      <div className="container ar__grid">
+    <section className="bg-white py-24">
+      <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-2">
         <Reveal>
-          <div className="phone" aria-hidden="true">
-            <div className="phone__screen">
-              <motion.div
-                className="phone__dish"
-                animate={{ y: [0, -10, 0], rotate: [0, 4, 0, -4, 0] }}
-                transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-              >
-                <img src="/menu/beef-noodles.jpg" alt="" />
-              </motion.div>
-              <div className="phone__shadow" />
-              <div className="phone__chip">Plane detected</div>
+          <div className="relative mx-auto w-full max-w-xs rounded-[2.5rem] border-[10px] border-smoke-900 bg-smoke-950 p-3 shadow-2xl">
+            <div className="relative aspect-[9/16] overflow-hidden rounded-[1.8rem] bg-gradient-to-b from-smoke-800 to-smoke-950">
+              <div className="absolute left-1/2 top-[38%] aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[6px] border-smoke-100 shadow-2xl">
+                <img src="/menu/fried-beef-noodles.jpg" alt="" className="h-full w-full object-cover" />
+              </div>
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-emerald-400/40 bg-smoke-950/80 px-4 py-1.5 text-xs text-emerald-300">
+                Table detected
+              </div>
             </div>
           </div>
         </Reveal>
 
         <div>
           <Reveal>
-            <span className="kicker">New · AR menu</span>
+            <p className="eyebrow">New · AR menu</p>
+            <h2 className="section-heading mt-3">See your food before it arrives</h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <h2 className="h2">
-              See your food <em>before</em> it arrives
-            </h2>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <p className="lead">
-              Guests can preview any dish at true scale on their own table. Pick a plate, place it in the real world, and
-              walk around it.
+            <p className="mt-6 text-lg leading-[1.6] text-smoke-600">
+              Guests can preview dishes at true scale on their own table. Some dishes play real footage of the plate, so
+              you see the food as it is served.
             </p>
           </Reveal>
-          <Reveal delay={0.3}>
-            <ol className="steps">
-              {steps.map((s) => (
-                <li key={s}>{s}</li>
+          <Reveal delay={0.2}>
+            <ol className="mt-8 space-y-3">
+              {steps.map((s, i) => (
+                <li key={s} className="flex gap-4 border-b border-smoke-200 pb-3 text-smoke-900">
+                  <span className="font-display text-2xl leading-none text-ember-600">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{s}</span>
+                </li>
               ))}
             </ol>
           </Reveal>
-          <Reveal delay={0.4}>
-            <Link href="/ar-menu" className="btn btn--solid btn--big">
-              <span className="ar-dot" /> View AR menu
+          <Reveal delay={0.3}>
+            <Link href="/ar-menu" className="btn-primary mt-8">
+              View AR menu
             </Link>
-            <p className="fine">Works on Android Chrome (WebXR / Scene Viewer). Other browsers get a 3D preview.</p>
+            <p className="mt-4 text-xs text-smoke-600">
+              Works on Android Chrome. Other browsers get a 3D or video preview.
+            </p>
           </Reveal>
         </div>
       </div>

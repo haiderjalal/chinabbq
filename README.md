@@ -1,57 +1,50 @@
-# China BBQ · 东方红烧烤: Landing page + AR menu
+# China BBQ · 东方红烧烤: website + AR menu
 
-A Next.js (App Router) landing page for China BBQ, Islamabad, with an animated hero, a full
-menu built from the printed menus, and an AR menu page that places dishes on a real table.
+Next.js (App Router) site for China BBQ, Islamabad. Built on the design system: Tailwind CSS
+with the ember/smoke palettes, Bebas Neue headings, Inter body text, and the shared component classes.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build && npm start
+cp .env.example .env.local   # optional: add Supabase keys to store reservations
+npm run dev                  # http://localhost:3000
 ```
 
-Deploy to Vercel or Netlify with no extra config (`npm run build`).
+Production: `npm run build && npm start`, or deploy the repo to Vercel/Netlify.
 
-## Pages
+## Pages and sections
 
-| Route        | What it is                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------ |
-| `/`          | Landing page: animated hero, story, signature dishes, full menu tabs, drinks & combos, AR teaser, visit |
-| `/ar-menu`   | AR menu: pick a dish, press **View on my table** to place it on a real surface (WebXR / Scene Viewer) |
-| `/ar-menu?dish=beef-noodles` | Opens the AR page with a specific dish selected (every dish card has an AR link) |
+| Route | Content |
+| --- | --- |
+| `/` | Hero, Story, Menu (4 tabs, AR links, real-video badge), Gallery (real photos), AR teaser, Drinks & combos, Reservation form, Visit |
+| `/ar-menu` | AR menu. Real-video dishes use WebXR video placement; others use the 3D viewer |
 
-## Where to edit content
+Header links scroll to the sections and highlight the one on screen.
 
-- `src/data/menu.js`: every dish, price, drink and combo, transcribed from the two printed menus.
-  Each `id` is the photo name in `public/menu/` and the 3D model name in `public/models/`.
-- `src/data/site.js`: name, address, phone, opening hours and the Google Maps link.
-  **These are placeholders. Fill them in before the pitch.**
-- `src/app/globals.css`: colours (`--crimson`, `--ember`, `--gold`), fonts and spacing.
-- `public/logo/`: the China BBQ and Dong Fanghong logos, cut from the printed menu.
+## Where to edit
 
-## AR models
+- `src/data/menu.js`: every dish, price, drink and combo. `id` = photo `public/menu/<id>.jpg` and model `public/models/<id>.glb`.
+- `src/data/site.js`: name, tagline, address, phone, hours, map link. **Placeholders. Fill before the pitch.**
+- `tailwind.config.js`: colour ramps (`ember-*`, `smoke-*`) and font families.
+- `src/app/globals.css`: component classes (`btn-primary`, `btn-outline`, `section-heading`, `eyebrow`, `field-input`, `badge`).
 
-`public/models/*.glb` are generated from the menu photos by `scripts/build-models.mjs`
-(`npm run models`). Each is a ceramic plate with the dish photo on a domed surface, at real
-scale (about 24 cm plate).
+## Reservations (Supabase)
 
-These are a **stand-in**: they use 2D photos, so they are not true 3D food. For a
-photoreal result, replace any file with a `.glb` of the same name (photogrammetry scan or an
-artist model of the dish). The AR page picks it up automatically, with no code change.
+1. Create a Supabase project. In the SQL editor, run `supabase/schema.sql`. It creates `reservations` with
+   row-level security that only allows inserts from the browser.
+2. Put the project URL and anon key in `.env.local` (see `.env.example`). Restart `npm run dev`.
 
-### Platform notes
+Without the keys, the form runs in demo mode and does not store anything.
 
-- **Android (Chrome)**: full AR placement on the table via WebXR, with Scene Viewer as fallback.
-- **iPhone / iPad**: the viewer shows the 3D dish, but Quick Look AR needs a `.usdz` file
-  (add an `ios-src` attribute to `<model-viewer>` in `src/components/ArMenu.js`). Export one
-  from each `.glb` with Apple's Reality Converter.
-- AR needs HTTPS in production (camera access). Localhost works for testing.
+## AR and real video
 
-## Pitch checklist
+- Real footage: `public/video/*.mp4` (square 720×720 clips, no audio) and extra photos in `public/gallery/`.
+- Video AR (`src/lib/videoAr.js`): Android Chrome only (WebXR + ARCore). A plate with the video on top is placed on the table.
+- Model AR (`src/components/ArMenu.js`): model-viewer. Android uses Scene Viewer. iPhone needs a `.usdz` file (`ios-src`) for Quick Look.
+- `npm run models` rebuilds the placeholder GLB dishes from `public/menu/`. Replace any file in `public/models/` with a real scan of the same name.
 
-- [ ] Fill in the address, phone and hours in `src/data/site.js`
-- [ ] Confirm the spelling of the drinks list (the printed menu has a few typos, e.g. "Fresh lume" is shown as "Fresh Lime")
-- [ ] Shoot real dish photos. The menu scans are low resolution, so they limit the AR look.
-- [ ] Replace the models in `public/models/` with scans or artist 3D models for the photoreal AR look
-- [ ] Deploy and open `/ar-menu` on an Android phone to show the owner the AR demo
+## Notes
+
+- Photos are the restaurant's own (menu scans plus the real photos). Don't swap in stock images for the pitch.
+- Fonts: Bebas Neue and Inter load through `next/font`. Chinese characters use system fonts.
