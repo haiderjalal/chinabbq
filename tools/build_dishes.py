@@ -22,7 +22,9 @@ from __future__ import annotations
 import io
 import json
 import math
+import shutil
 import struct
+import subprocess
 from pathlib import Path
 
 import cv2
@@ -258,13 +260,29 @@ def build_dish(dish_id: str) -> bytes:
     return export_glb(scene)
 
 
+def compress(path: Path) -> None:
+    """Quantise positions, normals and UVs to 16-bit (about a third smaller). Needs npx; skipped without it."""
+    npx = shutil.which("npx")
+    if not npx:
+        return
+    tmp = path.with_suffix(".tmp.glb")
+    subprocess.run(
+        [npx, "-y", "@gltf-transform/cli@4", "optimize", str(path), str(tmp), "--compress", "quantize",
+         "--texture-compress", "false", "--simplify", "false", "--instance", "false"],
+        check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    tmp.replace(path)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     ids = sorted(p.stem for p in MENU.glob("*.jpg"))
     for dish_id in ids:
         data = build_dish(dish_id)
-        (OUT / f"{dish_id}.glb").write_bytes(data)
-        print(f"{dish_id:28s} {len(data) / 1024:6.0f} KB")
+        path = OUT / f"{dish_id}.glb"
+        path.write_bytes(data)
+        compress(path)
+        print(f"{dish_id:28s} {path.stat().st_size / 1024:6.0f} KB")
     print(f"Done: {len(ids)} models in {OUT.relative_to(ROOT)}")
 
 

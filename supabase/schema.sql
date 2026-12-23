@@ -18,3 +18,6 @@ create policy "anyone can request a reservation"
   on public.reservations for insert
   to anon, authenticated
   with check (true);
+
+-- Speeds up "reservations for this day" lookups as the table grows.
+create index if not exists reservations_date_idx on public.reservations (reservation_date);
