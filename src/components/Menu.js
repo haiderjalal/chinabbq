@@ -77,6 +77,9 @@ export default function Menu() {
           <p className="mt-10 text-center text-sm text-smoke-600">
             Prices in PKR. Tap <span className="font-semibold text-ember-600">AR</span> on any dish to place it on your table.
           </p>
+          <p className="mt-3 text-center text-xs text-smoke-500">
+            Some dish photos are AI-generated representative images. Actual dishes may look different.
+          </p>
         </Reveal>
       </div>
     </section>
