@@ -3,6 +3,14 @@ export default {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
+      keyframes: {
+        marquee: { to: { transform: 'translateX(-50%)' } },
+        floaty: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-14px)' } },
+      },
+      animation: {
+        marquee: 'marquee 36s linear infinite',
+        floaty: 'floaty 7s ease-in-out infinite',
+      },
       colors: {
         ember: {
           50: '#fdf6ed', 100: '#fbe8cf', 200: '#f6cd9d', 300: '#efac63',

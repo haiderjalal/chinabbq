@@ -1,43 +1,62 @@
 'use client';
 
-import { useState } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useRef, useState } from 'react';
 
 const emptyForm = { name: '', phone: '', date: '', time: '19:00', guests: '2', notes: '' };
+const REQUEST_TIMEOUT_MS = 10000;
+
+// Build-time env values, so this check needs no Supabase import on the page.
+const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Request timed out')), ms)),
+  ]);
+}
 
 export default function Reservation() {
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState('idle'); // idle | sending | done | error
+  const inFlight = useRef(false); // blocks duplicate submits (double taps, Enter key repeats)
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const submit = async (e) => {
     e.preventDefault();
+    if (inFlight.current) return;
+    inFlight.current = true;
     setStatus('sending');
 
-    // Demo mode: no Supabase keys set, so nothing is stored.
-    if (!isSupabaseConfigured) {
-      await new Promise((r) => setTimeout(r, 800));
+    try {
+      // Demo mode: no Supabase keys set, so nothing is stored.
+      if (!configured) {
+        await new Promise((r) => setTimeout(r, 800));
+      } else {
+        // Loaded only now, so the Supabase client stays out of the initial page bundle.
+        const { supabase } = await import('../lib/supabase');
+        const insert = supabase
+          .from('reservations')
+          .insert({
+            name: form.name,
+            phone: form.phone,
+            reservation_date: form.date,
+            reservation_time: form.time,
+            guests: Number(form.guests),
+            notes: form.notes || null,
+          })
+          .then(({ error }) => {
+            if (error) throw error;
+          });
+        await withTimeout(insert, REQUEST_TIMEOUT_MS);
+      }
       setStatus('done');
       setForm(emptyForm);
-      return;
-    }
-
-    const { error } = await supabase.from('reservations').insert({
-      name: form.name,
-      phone: form.phone,
-      reservation_date: form.date,
-      reservation_time: form.time,
-      guests: Number(form.guests),
-      notes: form.notes || null,
-    });
-
-    if (error) {
+    } catch {
       setStatus('error');
-      return;
+    } finally {
+      inFlight.current = false;
     }
-    setStatus('done');
-    setForm(emptyForm);
   };
 
   return (
@@ -50,10 +69,8 @@ export default function Reservation() {
           <p className="mt-6 max-w-md text-lg leading-[1.6] text-smoke-200">
             Planning a family dinner or a group night out? Send us your details and we will confirm your table.
           </p>
-          {!isSupabaseConfigured && (
-            <p className="mt-6 text-xs text-smoke-400">
-              Demo mode: connect Supabase (see README) to store reservations.
-            </p>
+          {!configured && (
+            <p className="mt-6 text-xs text-smoke-400">Demo mode: connect Supabase (see README) to store reservations.</p>
           )}
         </div>
 

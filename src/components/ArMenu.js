@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ScanLine } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { arDishes } from '../data/menu';
+import Picture from './Picture';
 
 // Each dish is a life-size 3D model (metres). ar-scale="fixed" keeps it at real size on the table.
 // model-viewer touches the DOM, so it loads only in the browser.
@@ -88,7 +90,7 @@ export default function ArMenu() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-          <section className="flex flex-col gap-5 rounded-sm border border-smoke-800 bg-smoke-900/60 p-4 sm:p-6" aria-live="polite">
+          <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }} className="flex flex-col gap-5 rounded-sm border border-smoke-800 bg-smoke-900/60 p-4 sm:p-6" aria-live="polite">
             <div className="relative overflow-hidden rounded-3xl border border-smoke-800 bg-[radial-gradient(ellipse_at_50%_35%,#3a2a22_0%,#1a1311_75%)]">
               <model-viewer
                 key={dish.id}
@@ -159,7 +161,7 @@ export default function ArMenu() {
             {dish.gallery?.length > 0 && (
               <div className="flex gap-3 overflow-x-auto">
                 {dish.gallery.map((src) => (
-                  <img key={src} src={src} alt={`${dish.name} photo`} loading="lazy" className="h-16 w-20 shrink-0 rounded-sm object-cover" />
+                  <Picture key={src} src={src} alt={`${dish.name} photo`} sizes="80px" className="h-16 w-20 shrink-0 overflow-hidden rounded-sm bg-smoke-800" />
                 ))}
               </div>
             )}
@@ -170,9 +172,9 @@ export default function ArMenu() {
               </button>
               <p className="text-sm leading-[1.6] text-smoke-400">{info}</p>
             </div>
-          </section>
+          </motion.section>
 
-          <aside className="rounded-sm border border-smoke-800 bg-smoke-900/60 p-5 lg:max-h-[80vh] lg:overflow-y-auto">
+          <motion.aside initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="rounded-sm border border-smoke-800 bg-smoke-900/60 p-5 lg:max-h-[80vh] lg:overflow-y-auto">
             <p className="eyebrow mb-4 text-ember-400">Choose a dish</p>
             <div className="grid gap-2">
               {arDishes.map((d) => (
@@ -183,7 +185,7 @@ export default function ArMenu() {
                     d.id === dish.id ? 'bg-ember-600/15 ring-1 ring-ember-400' : 'hover:bg-white/5'
                   }`}
                 >
-                  <img src={`/menu/${d.id}.jpg`} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-full border-2 border-ember-400/40 object-cover" />
+                  <Picture src={`/menu/${d.id}.jpg`} alt="" sizes="56px" className="h-14 w-14 shrink-0 overflow-hidden rounded-full border-2 border-ember-400/40 bg-smoke-800" />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-sm font-semibold">{d.name}</span>
                     <span className="text-xs text-ember-400">Rs {d.price}</span>
@@ -191,7 +193,7 @@ export default function ArMenu() {
                 </button>
               ))}
             </div>
-          </aside>
+          </motion.aside>
         </div>
       </div>
     </div>

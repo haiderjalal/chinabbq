@@ -2,6 +2,9 @@ import './globals.css';
 import { Bebas_Neue, Inter } from 'next/font/google';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import { SpeedInsights } from '@vercel/speed-insights/next';
+import ScrollProgress from '../components/ScrollProgress';
+import IntroLoader from '../components/IntroLoader';
 
 const display = Bebas_Neue({ weight: '400', subsets: ['latin'], variable: '--font-display' });
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
@@ -17,9 +20,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${display.variable} ${inter.variable}`}>
       <body>
+        <IntroLoader />
+        <ScrollProgress />
         <Header />
         {children}
         <Footer />
+        <SpeedInsights />
       </body>
     </html>
   );

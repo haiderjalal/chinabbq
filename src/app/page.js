@@ -1,4 +1,5 @@
 import Hero from '../components/Hero';
+import Marquee from '../components/Marquee';
 import Story from '../components/Story';
 import Menu from '../components/Menu';
 import Gallery from '../components/Gallery';
@@ -11,6 +12,7 @@ export default function Home() {
   return (
     <main>
       <Hero />
+      <Marquee />
       <Story />
       <Menu />
       <Gallery />

@@ -1,4 +1,10 @@
+'use client';
+
+import { motion } from 'framer-motion';
 import Reveal from './Reveal';
+import Picture from './Picture';
+import Parallax from './Parallax';
+import SplitWords from './SplitWords';
 
 // Real photos of the restaurant's own food.
 const photos = [
@@ -16,26 +22,33 @@ export default function Gallery() {
   return (
     <section id="gallery" className="bg-smoke-100 py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal>
+        <Reveal from="left">
           <p className="eyebrow">Gallery</p>
-          <h2 className="section-heading mt-3">Straight from our kitchen</h2>
         </Reveal>
+        <SplitWords text="Straight from our kitchen" accent={['kitchen']} className="section-heading mt-3" />
 
         <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {photos.map((p, i) => (
-            <Reveal key={p.src} delay={(i % 4) * 0.05}>
-              <figure className="group relative aspect-square overflow-hidden rounded-sm bg-smoke-200">
-                <img
+            <motion.figure
+              key={p.src}
+              className="group relative aspect-square cursor-zoom-in overflow-hidden rounded-sm bg-smoke-200"
+              initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+              whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.9, delay: (i % 4) * 0.1, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <Parallax offset={18} className="h-full w-full">
+                <Picture
                   src={p.src}
                   alt={p.caption}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(min-width: 1024px) 25vw, 50vw"
+                  imgClassName="scale-110 transition-transform duration-700 ease-out group-hover:scale-125"
                 />
-                <figcaption className="absolute inset-0 flex items-end bg-gradient-to-t from-smoke-950/90 via-smoke-950/10 to-transparent p-4 text-sm font-semibold uppercase tracking-widest text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  {p.caption}
-                </figcaption>
-              </figure>
-            </Reveal>
+              </Parallax>
+              <figcaption className="absolute inset-0 flex items-end bg-gradient-to-t from-smoke-950/90 via-smoke-950/10 to-transparent p-4 text-sm font-semibold uppercase tracking-widest text-white opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 translate-y-3">
+                {p.caption}
+              </figcaption>
+            </motion.figure>
           ))}
         </div>
       </div>

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
 const links = [
@@ -15,15 +16,21 @@ const links = [
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false); // hides while scrolling down, returns on scroll up
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
+  const lastY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      setHidden(y > 240 && y > lastY.current && !open);
+      lastY.current = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    // Highlights the nav link for the section in the middle of the screen.
     const sections = links.map((l) => document.querySelector(l.href)).filter(Boolean);
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)),
@@ -35,11 +42,14 @@ export default function Header() {
       window.removeEventListener('scroll', onScroll);
       io.disconnect();
     };
-  }, []);
+  }, [open]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+    <motion.header
+      initial={{ y: -90, opacity: 0 }}
+      animate={{ y: hidden ? '-100%' : '0%', opacity: 1 }}
+      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: hidden ? 0 : 0.1 }}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         scrolled ? 'bg-smoke-950/95 shadow-lg backdrop-blur' : 'bg-gradient-to-b from-black/60 to-transparent'
       }`}
     >
@@ -57,11 +67,16 @@ export default function Header() {
             <a
               key={l.href}
               href={l.href}
-              className={`text-sm font-medium uppercase tracking-widest transition-colors ${
+              className={`group relative text-sm font-medium uppercase tracking-widest transition-colors ${
                 active === l.href ? 'text-ember-400' : 'text-white hover:text-ember-300'
               }`}
             >
               {l.label}
+              <span
+                className={`absolute -bottom-1.5 left-0 h-px bg-ember-400 transition-all duration-300 ${
+                  active === l.href ? 'w-full' : 'w-0 group-hover:w-full'
+                }`}
+              />
             </a>
           ))}
           <Link href="/ar-menu" className="btn-primary px-4 py-2 text-xs">
@@ -81,21 +96,24 @@ export default function Header() {
 
       {open && (
         <nav className="border-t border-smoke-800 bg-smoke-950/95 px-4 pb-6 pt-2 backdrop-blur lg:hidden" aria-label="Mobile">
-          {links.map((l) => (
-            <a
+          {links.map((l, i) => (
+            <motion.a
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.05 }}
               className="block py-3 text-sm font-medium uppercase tracking-widest text-white hover:text-ember-300"
             >
               {l.label}
-            </a>
+            </motion.a>
           ))}
           <Link href="/ar-menu" className="btn-primary mt-3 w-full">
             View AR menu
           </Link>
         </nav>
       )}
-    </header>
+    </motion.header>
   );
 }
