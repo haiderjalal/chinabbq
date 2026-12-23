@@ -34,3 +34,7 @@ body { @apply font-body bg-smoke-50 text-smoke-900 antialiased; }
 
 /* 3D viewer: transparent poster so the dark stage shows through. */
 model-viewer { --poster-color: transparent; }
+
+/* Hides the scrollbar on the menu carousel while keeping it scrollable. */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }

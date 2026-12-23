@@ -5,30 +5,34 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { menuTabs } from '../data/menu';
 import Reveal from './Reveal';
-import Picture from './Picture';
-import TiltCard from './TiltCard';
 import SplitWords from './SplitWords';
+import MenuCarousel from './MenuCarousel';
 
-const grid = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
-};
-const card = {
-  hidden: { opacity: 0, y: 36, scale: 0.94 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } },
-};
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
+const row = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } } };
 
 export default function Menu() {
   const [tab, setTab] = useState(menuTabs[0].id);
+  const [showAll, setShowAll] = useState(false);
   const active = menuTabs.find((t) => t.id === tab);
 
   return (
-    <section id="menu" className="bg-smoke-50 py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <Reveal from="left">
-          <p className="eyebrow">The menu</p>
-        </Reveal>
-        <SplitWords text="Grill, noodle & wok, all in one place" accent={['Grill', 'wok']} className="section-heading mt-3" />
+    <section id="menu" className="relative overflow-hidden bg-smoke-50 py-24">
+      <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-ember-300/20 blur-3xl" aria-hidden="true" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-8">
+          <div>
+            <Reveal from="left">
+              <p className="eyebrow">The menu</p>
+            </Reveal>
+            <SplitWords text="Grill, noodle & wok, all in one place" accent={['Grill', 'wok']} className="section-heading mt-3 max-w-2xl" />
+          </div>
+          <Reveal from="right" delay={0.2}>
+            <p className="max-w-xs text-sm leading-[1.6] text-smoke-600">
+              Browse by category, then swipe through the dishes. Tap <span className="font-semibold text-ember-600">AR</span> to place any dish on your table.
+            </p>
+          </Reveal>
+        </div>
 
         <Reveal delay={0.2}>
           <div role="tablist" aria-label="Menu categories" className="mt-10 flex flex-wrap gap-2">
@@ -55,70 +59,61 @@ export default function Menu() {
           </div>
         </Reveal>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={tab}
-            role="tabpanel"
-            variants={grid}
-            initial="hidden"
-            animate="show"
-            exit={{ opacity: 0, y: -14, transition: { duration: 0.2 } }}
-            className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
+        <div className="mt-10">
+          <AnimatePresence mode="wait">
+            <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
+              <MenuCarousel key={tab} items={active.items} />
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-16 flex justify-center">
+          <button
+            onClick={() => setShowAll((s) => !s)}
+            aria-expanded={showAll}
+            className="group inline-flex items-center gap-3 rounded-sm border-2 border-smoke-900 px-6 py-3 text-sm font-semibold uppercase tracking-widest text-smoke-900 transition-all hover:bg-smoke-900 hover:text-white active:scale-95"
           >
-            {active.items.map((d) => (
-              <motion.div key={d.id} variants={card} className="group">
-                <DishCard dish={d} />
-              </motion.div>
-            ))}
-          </motion.div>
+            {showAll ? 'Hide full list' : 'See the full list'}
+            <span className={`inline-block transition-transform duration-300 ${showAll ? 'rotate-180' : ''}`}>↓</span>
+          </button>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {showAll && (
+            <motion.div
+              key="full"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="mt-10 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+                {menuTabs.map((t) => (
+                  <motion.div key={t.id} variants={list} initial="hidden" animate="show">
+                    <h3 className="mb-4 border-b-2 border-ember-600 pb-2 font-display text-2xl tracking-wide">{t.label}</h3>
+                    <ul className="space-y-2">
+                      {t.items.map((d) => (
+                        <motion.li key={d.id} variants={row} className="flex items-baseline justify-between gap-3 text-sm">
+                          <Link href={`/ar-menu?dish=${d.id}`} className="text-smoke-900 transition-colors hover:text-ember-600">
+                            {d.name}
+                          </Link>
+                          <span className="whitespace-nowrap font-display tracking-wide text-ember-600">Rs {d.price}</span>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          )}
         </AnimatePresence>
 
         <Reveal delay={0.1}>
-          <p className="mt-10 text-center text-sm text-smoke-600">
-            Prices in PKR. Tap <span className="font-semibold text-ember-600">AR</span> on any dish to place it on your table.
-          </p>
-          <p className="mt-3 text-center text-xs text-smoke-500">
-            Some dish photos are AI-generated representative images. Actual dishes may look different.
-          </p>
+          <p className="mt-12 text-center text-sm text-smoke-600">Prices in PKR.</p>
+          <p className="mt-3 text-center text-xs text-smoke-500">Some dish photos are AI-generated representative images. Actual dishes may look different.</p>
         </Reveal>
       </div>
     </section>
-  );
-}
-
-function DishCard({ dish }) {
-  return (
-    <TiltCard className="h-full">
-      <article className="flex h-full flex-col overflow-hidden rounded-sm border border-smoke-200 bg-white transition-[border-color,box-shadow] duration-300 hover:border-ember-300 hover:shadow-xl">
-        <div className="relative aspect-[4/3] overflow-hidden bg-smoke-100">
-          <Picture
-            src={`/menu/${dish.id}.jpg`}
-            alt={dish.name}
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            imgClassName="transition-transform duration-700 ease-out group-hover:scale-110"
-          />
-          <span className="badge absolute left-3 top-3 bg-smoke-950/80 font-zh text-ember-400">{dish.zh}</span>
-        </div>
-
-        <div className="flex flex-1 flex-col p-5">
-          <h3 className="font-semibold leading-snug text-smoke-900">{dish.name}</h3>
-          <div className="mt-auto flex items-end justify-between pt-4">
-            <p className="font-display text-2xl tracking-wide text-ember-600">
-              <span className="font-body text-xs tracking-normal text-smoke-600">Rs </span>
-              {dish.price}
-              {dish.unit && <span className="ml-1 font-body text-xs tracking-normal text-smoke-600">{dish.unit}</span>}
-            </p>
-            <Link
-              href={`/ar-menu?dish=${dish.id}`}
-              aria-label={`View ${dish.name} in AR`}
-              className="group/ar inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-ember-600 transition-colors hover:text-ember-700"
-            >
-              AR
-              <span className="inline-block transition-transform duration-300 group-hover/ar:translate-x-1">→</span>
-            </Link>
-          </div>
-        </div>
-      </article>
-    </TiltCard>
   );
 }
